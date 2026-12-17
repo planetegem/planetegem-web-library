@@ -1,0 +1,41 @@
+:host {
+    display: inline-block;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+div.card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(0deg) scale(1);
+}
+
+:host([flipped]) .card {
+    transform: rotateY(180deg) scale(1);
+}
+
+figure.card-face {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+
+    & img {
+        position: absolute;
+    }
+}
+
+.back {
+    transform: rotateY(180deg);
+    & img {
+        width: 100%;
+        height: 100%;
+    }
+}

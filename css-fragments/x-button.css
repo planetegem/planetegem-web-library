@@ -1,0 +1,31 @@
+/* ==========================================================================
+    A simple exit (X) button at the top right of a container.
+    Put .x-button on a form with a button inside if using it to close a dialog.
+
+    Example:
+        <form method="dialog" class="x-button">
+            <button>X</button>
+        </form
+   ========================================================================== */
+
+
+.x-button {
+    position: absolute;
+    top: 0.75em;
+    right: 0.75em;
+
+    & button {
+        all: unset;
+        cursor: pointer;
+        padding: 0.5em;
+        border-radius: 0.75em;
+        width: 1em;
+        height: 1em;
+        text-align: center;
+    }
+
+    & button:hover {
+        font-weight: bold;
+        background-color: rgba(241, 241, 241, 0.662);
+    }
+}

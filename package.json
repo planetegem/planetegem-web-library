@@ -1,0 +1,19 @@
+{
+  "name": "webplayground",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "node -e \"const p = process.argv[2]; if (!p) { console.error('Usage: npm run build -- <project-folder>'); process.exit(1); } import('child_process').then(({spawn}) => spawn('npx', ['vite', 'build'], { stdio: 'inherit', shell: true, env: { ...process.env, PROJECT: p } }))\"",
+    "php": "php -S 127.0.0.1:8000 -t projects"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

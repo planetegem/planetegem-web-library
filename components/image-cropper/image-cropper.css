@@ -1,0 +1,36 @@
+:host {
+    display: inline-block;
+}
+
+.image-offsetter {
+    position: relative;
+    display: inline-block;
+    touch-action: none;
+}
+
+.card-preview {
+    width: 200px;
+    aspect-ratio: 2 / 3;
+    position: relative;
+    z-index: 2;
+    border: 0.4em solid black;
+    border-radius: 4%;
+    box-sizing: border-box;
+    pointer-events: none;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+}
+
+img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    max-width: none;
+    display: block;
+    cursor: grab;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+img:active {
+    cursor: grabbing;
+}
