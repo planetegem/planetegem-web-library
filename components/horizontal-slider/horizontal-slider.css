@@ -1,0 +1,122 @@
+:host {
+    --track-height: 0.75em;
+    --thumb-width: 1em;
+    --thumb-height: 2em;
+    display: block;
+}
+
+.slider-container {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: stretch;
+    align-items: center;
+    padding: 1.25em 1em;
+    gap: 1.25em;
+    border: solid 1px var(--border-grey);
+    box-shadow: 1px 1px 1px var(--border-grey);
+    border-radius: 0.5em;
+}
+
+label {
+    position: absolute;
+    top: 0;
+    left: 2em;
+    font-size: 0.9em;
+    transform: translateY(-50%);
+    line-height: 1;
+    padding: 0 0.5em;
+    background-color: white;
+}
+
+span {
+    width: max-content;
+    font-size: 0.8em;
+}
+
+/* RANGE INPUT */
+/* Remove default style */
+input[type="range"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+
+    --track-fill: linear-gradient(
+        to right,
+        var(--main-color) 0%,
+        var(--main-color) var(--range-value, 50%),
+        var(--off-white) var(--range-value, 50%),
+        var(--off-white) 100%
+    );
+}
+
+input[type="range"]:focus,
+input[type="range"]:focus-visible {
+    outline: none;
+}
+
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+}
+
+input[type=range]::-moz-range-thumb {
+    appearance: none;
+}
+
+/* Track */
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: var(--track-height);
+    cursor: pointer;
+    box-shadow: 1px 1px 1px black;
+    background: var(--track-fill);
+    border-radius: 0.25em;
+    border: 1px solid black;
+}
+
+input[type=range]::-moz-range-track {
+    width: 100%;
+    height: var(--track-height);
+    cursor: pointer;
+    box-shadow: 1px 1px 1px black;
+    background: var(--track-fill);
+    border-radius: 0.25em;
+    border: 1px solid black;
+}
+
+/* Thumb */
+input[type=range]::-webkit-slider-thumb {
+    border: 1px solid black;
+    height: var(--thumb-height);
+    width: var(--thumb-width);
+    margin-top: calc((var(--track-height) - var(--thumb-height)) / 2);
+    border-radius: 0.25em;
+    background: var(--main-color);
+    cursor: pointer;
+    box-shadow: 1px 1px 1px black;
+}
+
+input[type=range]::-moz-range-thumb {
+    border: 1px solid black;
+    height: var(--thumb-height);
+    width: var(--thumb-width);
+    border-radius: 0.25em;
+    background: var(--main-color);
+    cursor: pointer;
+    box-shadow: 1px 1px 1px black;
+}
+
+/* Focus */
+input[type="range"]:focus::-webkit-slider-thumb {
+    border: 1px solid black;
+    outline: 3px solid var(--dark-main-color);
+}
+
+input[type="range"]:focus::-moz-range-thumb {
+    border: 1px solid black;
+    outline: 3px solid var(--dark-main-color);
+}

@@ -7,3 +7,6 @@ This component works well with the ImageCropper component.
 
 ## TYPE
 Webcomponent (needs to be registered when imported)
+
+## EXAMPLE
+- Political Memory v3: see the [github repo](link) for an example in code, and the webgame [Political Memory](link) to see it in action (links to be added)

@@ -8,3 +8,6 @@ Webcomponent (needs to be registered when imported)
 
 ## TO DO
 The figure that you're cropping against is not dynamic yet (fixed as a playing card).
+
+## EXAMPLE
+- Political Memory v3: see the [github repo](link) for an example in code, and the webgame [Political Memory](link) to see it in action (links to be added)
