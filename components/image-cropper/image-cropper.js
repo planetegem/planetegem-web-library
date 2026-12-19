@@ -6,14 +6,17 @@ sheet.replaceSync(cssString);
 // Prepare the html template to be used by the card
 const template = document.createElement("template");
 template.innerHTML = `
-    <div class="image-offsetter">
-        <div class="card-preview"></div>
+    <div class="image-cropper">
+        <div class="crop-mask"></div>
         <img loading="lazy" />
     </div>`
 
 export class ImageCropper extends HTMLElement {
     static observedAttributes = [
-        "image-src", "zoom"
+        "image-src",
+        "zoom",
+        "mask-width",
+        "mask-height"
     ];
 
     constructor() {
@@ -25,8 +28,8 @@ export class ImageCropper extends HTMLElement {
 
         // DOM structure
         this.shadowRoot.appendChild(template.content.cloneNode(true));
-        this.container = this.shadowRoot.querySelector(".image-offsetter");
-        this.preview = this.shadowRoot.querySelector(".card-preview");
+        this.container = this.shadowRoot.querySelector(".image-cropper");
+        this.mask = this.shadowRoot.querySelector(".crop-mask");
         this.image = this.shadowRoot.querySelector("img");
 
         // STATE VARIABLES
@@ -102,6 +105,8 @@ export class ImageCropper extends HTMLElement {
 
     // Handle cached images that may already be complete before listener attached
     connectedCallback() {
+        this.updateMaskSize();
+
         if (this.image.complete && this.image.naturalWidth > 0) {
             this.resizeImage();
         }
@@ -122,8 +127,22 @@ export class ImageCropper extends HTMLElement {
             case "zoom":
                 this.resizeImage();
                 break;
+            case "mask-width":
+            case "mask-height":
+                this.updateMaskSize();
+                this.resizeImage();
+                break;
         }
         this.announceOffsets();
+    }
+
+    // Set the size of the crop mask
+    updateMaskSize() {
+        const width = parseFloat(this.getAttribute("mask-width"));
+        const height = parseFloat(this.getAttribute("mask-height"));
+
+        this.mask.style.width = !isNaN(width) && width > 0 ? `${width}px` : "";
+        this.mask.style.height = !isNaN(height) && height > 0 ? `${height}px` : "";
     }
 
     // Allow other elements to listen for changes in cropping
@@ -145,24 +164,24 @@ export class ImageCropper extends HTMLElement {
 
     resizeImage() {
         // Calculate cover dimensions
-        this.previewWidth = this.preview.offsetWidth || 100;
-        this.previewHeight = this.preview.offsetHeight || 150;
+        this.maskWidth = this.mask.offsetWidth || 100;
+        this.maskHeight = this.mask.offsetHeight || 150;
         const { naturalWidth, naturalHeight } = this.image;
 
         if (!naturalWidth || !naturalHeight) return;
-        const previewRatio = this.previewWidth / this.previewHeight;
+        const previewRatio = this.maskWidth / this.maskHeight;
         const imageRatio = naturalWidth / naturalHeight;
 
         let baseWidth, baseHeight;
 
         if (imageRatio > previewRatio) {
             // Image is wider than preview
-            baseHeight = this.previewHeight;
-            baseWidth = this.previewHeight * imageRatio;
+            baseHeight = this.maskHeight;
+            baseWidth = this.maskHeight * imageRatio;
         } else {
             // Image is taller than preview
-            baseWidth = this.previewWidth;
-            baseHeight = this.previewWidth / imageRatio;
+            baseWidth = this.maskWidth;
+            baseHeight = this.maskWidth / imageRatio;
         }
 
         // Apply zoom factor
@@ -186,8 +205,8 @@ export class ImageCropper extends HTMLElement {
         const containerCenterY = containerHeight / 2;
 
         // Calculate clamping bounds relative to the center (0,0)
-        const maxOffsetX = (this.renderWidth - this.previewWidth) / 2;
-        const maxOffsetY = (this.renderHeight - this.previewHeight) / 2;
+        const maxOffsetX = (this.renderWidth - this.maskWidth) / 2;
+        const maxOffsetY = (this.renderHeight - this.maskHeight) / 2;
 
         // Clamp the current offset so preview remains covered
         this.centerX = Math.max(-maxOffsetX, Math.min(maxOffsetX, this.centerX));
@@ -204,14 +223,14 @@ export class ImageCropper extends HTMLElement {
     // Returns offsets in % (relative to size of preview)
     // So preview height * (1 + top offset + bottom offset) = image height 
     get offsets() {
-        if (!this.previewWidth || !this.previewHeight)
+        if (!this.maskWidth || !this.maskHeight)
             return [0, 0, 0, 0];
 
         return [
-            ((this.renderWidth / 2) - (this.previewWidth / 2) - this.centerX) / this.previewWidth,
-            ((this.renderHeight / 2) - (this.previewHeight / 2) - this.centerY) / this.previewHeight,
-            ((this.renderWidth / 2) - (this.previewWidth / 2) + this.centerX) / this.previewWidth,
-            ((this.renderHeight / 2) - (this.previewHeight / 2) + this.centerY) / this.previewHeight
+            ((this.renderWidth / 2) - (this.maskWidth / 2) - this.centerX) / this.maskWidth,
+            ((this.renderHeight / 2) - (this.maskHeight / 2) - this.centerY) / this.maskHeight,
+            ((this.renderWidth / 2) - (this.maskWidth / 2) + this.centerX) / this.maskWidth,
+            ((this.renderHeight / 2) - (this.maskHeight / 2) + this.centerY) / this.maskHeight
         ]
     }
 
