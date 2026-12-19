@@ -5,6 +5,17 @@
     display: block;
 }
 
+:host([disabled]) {
+    pointer-events: none;
+    opacity: 0.4;
+    filter: grayscale(1);
+
+    & input[type="range"] {
+        cursor: not-allowed;
+    }
+}
+
+
 .slider-container {
     position: relative;
     display: grid;
@@ -44,13 +55,11 @@ input[type="range"] {
     background: transparent;
     cursor: pointer;
 
-    --track-fill: linear-gradient(
-        to right,
-        var(--main-color) 0%,
-        var(--main-color) var(--range-value, 50%),
-        var(--off-white) var(--range-value, 50%),
-        var(--off-white) 100%
-    );
+    --track-fill: linear-gradient(to right,
+            var(--main-color) 0%,
+            var(--main-color) var(--range-value, 50%),
+            var(--off-white) var(--range-value, 50%),
+            var(--off-white) 100%);
 }
 
 input[type="range"]:focus,

@@ -16,7 +16,8 @@ export default class HorizontalSlider extends HTMLElement {
         "min",
         "max",
         "step",
-        "value"
+        "value",
+        "disabled"
     ];
 
     constructor() {
@@ -34,6 +35,8 @@ export default class HorizontalSlider extends HTMLElement {
         this.result = this.shadowRoot.querySelector("span");
 
         this.input.addEventListener("input", () => {
+            if (this.disabled) return;
+
             this.updateUIState();
             this.emitSlide();
         });
@@ -41,6 +44,11 @@ export default class HorizontalSlider extends HTMLElement {
 
     attributeChangedCallback(name, oldValue, newValue) {
         if (oldValue === newValue) return;
+
+        if (name === "disabled") {
+            this.input.disabled = newValue !== null;
+            return;
+        }
 
         this.input[name] = newValue;
         this.updateUIState();
@@ -51,6 +59,7 @@ export default class HorizontalSlider extends HTMLElement {
         this.input.max = this.getAttribute("max") ?? 100;
         this.input.step = this.getAttribute("step") ?? 1;
         this.input.value = this.getAttribute("value") ?? 50;
+        this.input.disabled = this.hasAttribute("disabled");
 
         this.updateUIState();
     }
@@ -69,6 +78,15 @@ export default class HorizontalSlider extends HTMLElement {
     set formatter(fn) {
         this._formatter = typeof fn === "function" ? fn : null;
         this.updateUIState();
+    }
+
+    // 3. Allow disabling the slider
+    get disabled() {
+        return this.hasAttribute("disabled");
+    }
+
+    set disabled(val) {
+        this.toggleAttribute("disabled", Boolean(val));
     }
 
     // UI handlers
