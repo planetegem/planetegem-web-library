@@ -65,7 +65,7 @@ export default class HorizontalSlider extends HTMLElement {
     }
 
     // Getters and setters
-    // 1. Slider value (getter + setter)
+    // 1. Base props
     get value() {
         return this.input ? this.input.valueAsNumber : parseFloat(this.getAttribute("value") ?? 50);
     }
@@ -73,6 +73,30 @@ export default class HorizontalSlider extends HTMLElement {
     set value(val) {
         this.setAttribute("value", val);
     }
+    get min() {
+        return this.input ? parseFloat(this.input.min) : parseFloat(this.getAttribute("min") ?? 0);
+    }
+
+    set min(val) {
+        this.setAttribute("min", val);
+    }
+
+    get max() {
+        return this.input ? parseFloat(this.input.max) : parseFloat(this.getAttribute("max") ?? 100);
+    }
+
+    set max(val) {
+        this.setAttribute("max", val);
+    }
+
+    get step() {
+        return this.input ? parseFloat(this.input.step) : parseFloat(this.getAttribute("step") ?? 1);
+    }
+
+    set step(val) {
+        this.setAttribute("step", val);
+    }
+
 
     // 2. Custom formatter (allows formatting the result to a string)
     set formatter(fn) {

@@ -313,7 +313,7 @@ export default class ImageCropper extends HTMLElement {
     // Returns offsets in % (relative to size of preview)
     // So preview height * (1 + top offset + bottom offset) = image height 
     get offsets() {
-        if (!this._maskWidth || !_this.maskHeight)
+        if (!this._maskWidth || !this._maskHeight)
             return [0, 0, 0, 0];
 
         return [
