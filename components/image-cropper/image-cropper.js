@@ -15,7 +15,7 @@ template.innerHTML = `
         <img />
     </div>`
 
-export class ImageCropper extends HTMLElement {
+export default class ImageCropper extends HTMLElement {
     static observedAttributes = [
         "image-src",
         "zoom",
@@ -55,6 +55,8 @@ export class ImageCropper extends HTMLElement {
         // Width and height the image is rendered at
         this.renderWidth = 0;
         this.renderHeight = 0;
+        this._maskWidth = 0;
+        this._maskHeight = 0;
 
         this.image.addEventListener("load", () => {
             // Reset to center only when a brand-new image loads
@@ -161,6 +163,63 @@ export class ImageCropper extends HTMLElement {
         this.announceOffsets();
     }
 
+    // SETTERS AND GETTERS
+    get imageSrc() {
+        return this.getAttribute("image-src") || "";
+    }
+
+    set imageSrc(value) {
+        const src = value ? String(value).trim() : "";
+        if (src) {
+            this.setAttribute("image-src", src);
+        } else {
+            this.removeAttribute("image-src");
+        }
+    }
+
+    get zoom() {
+        const val = parseFloat(this.getAttribute("zoom"));
+        return isNaN(val) || val < 1 ? 1 : Math.min(val, 3);
+    }
+
+    set zoom(value) {
+        const num = parseFloat(value);
+        if (isNaN(num)) {
+            this.removeAttribute("zoom");
+        } else {
+            const clamped = Math.max(1, Math.min(num, 3));
+            this.setAttribute("zoom", String(clamped));
+        }
+    }
+
+    get maskWidth() {
+        const val = parseFloat(this.getAttribute("mask-width"));
+        return !isNaN(val) && val > 0 ? val : (this.mask.offsetWidth || 100);
+    }
+
+    set maskWidth(value) {
+        const num = parseFloat(value);
+        if (!isNaN(num) && num > 0) {
+            this.setAttribute("mask-width", String(num));
+        } else {
+            this.removeAttribute("mask-width");
+        }
+    }
+
+    get maskHeight() {
+        const val = parseFloat(this.getAttribute("mask-height"));
+        return !isNaN(val) && val > 0 ? val : (this.mask.offsetHeight || 150);
+    }
+
+    set maskHeight(value) {
+        const num = parseFloat(value);
+        if (!isNaN(num) && num > 0) {
+            this.setAttribute("mask-height", String(num));
+        } else {
+            this.removeAttribute("mask-height");
+        }
+    }
+
     // Manage UI shift to empty or not
     setEmpty(isEmpty) {
         this.emptyState.hidden = !isEmpty;
@@ -193,35 +252,30 @@ export class ImageCropper extends HTMLElement {
         }));
     }
 
-    getZoom() {
-        const val = parseFloat(this.getAttribute("zoom"));
-        return isNaN(val) || val < 1 ? 1 : Math.min(val, 3);
-    }
-
     resizeImage() {
         // Calculate cover dimensions
-        this.maskWidth = this.mask.offsetWidth || 100;
-        this.maskHeight = this.mask.offsetHeight || 150;
+        this._maskWidth = this.mask.offsetWidth || 100;
+        this._maskHeight = this.mask.offsetHeight || 150;
         const { naturalWidth, naturalHeight } = this.image;
 
         if (!naturalWidth || !naturalHeight) return;
-        const previewRatio = this.maskWidth / this.maskHeight;
+        const previewRatio = this._maskWidth / this._maskHeight;
         const imageRatio = naturalWidth / naturalHeight;
 
         let baseWidth, baseHeight;
 
         if (imageRatio > previewRatio) {
             // Image is wider than preview
-            baseHeight = this.maskHeight;
-            baseWidth = this.maskHeight * imageRatio;
+            baseHeight = this._maskHeight;
+            baseWidth = this._maskHeight * imageRatio;
         } else {
             // Image is taller than preview
-            baseWidth = this.maskWidth;
-            baseHeight = this.maskWidth / imageRatio;
+            baseWidth = this._maskWidth;
+            baseHeight = this._maskWidth / imageRatio;
         }
 
         // Apply zoom factor
-        const zoom = this.getZoom();
+        const zoom = this.zoom;
         this.renderWidth = baseWidth * zoom;
         this.renderHeight = baseHeight * zoom;
 
@@ -241,8 +295,8 @@ export class ImageCropper extends HTMLElement {
         const containerCenterY = containerHeight / 2;
 
         // Calculate clamping bounds relative to the center (0,0)
-        const maxOffsetX = (this.renderWidth - this.maskWidth) / 2;
-        const maxOffsetY = (this.renderHeight - this.maskHeight) / 2;
+        const maxOffsetX = (this.renderWidth - this._maskWidth) / 2;
+        const maxOffsetY = (this.renderHeight - this._maskHeight) / 2;
 
         // Clamp the current offset so preview remains covered
         this.centerX = Math.max(-maxOffsetX, Math.min(maxOffsetX, this.centerX));
@@ -259,7 +313,7 @@ export class ImageCropper extends HTMLElement {
     // Returns offsets in % (relative to size of preview)
     // So preview height * (1 + top offset + bottom offset) = image height 
     get offsets() {
-        if (!this.maskWidth || !this.maskHeight)
+        if (!this._maskWidth || !_this.maskHeight)
             return [0, 0, 0, 0];
 
         return [
