@@ -6,9 +6,13 @@ sheet.replaceSync(cssString);
 // Prepare the html template to be used by the card
 const template = document.createElement("template");
 template.innerHTML = `
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#000000"><path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H19q0.83,0 1.41,0.59T21,5V19q0,0.82-0.59,1.41T19,21H5Zm1-8.43l4-4l4,4l4-4l1,1V5H5v6.57l1,1ZM5,19H19V12.4l-1-1l-4,4l-4-4l-4,4l-1-1V19Zm0,0V12.4v2V11.58v-2V5v6.57V14.4V19Z"/></svg>
+        <span>No image to crop</span>
+    </div>
     <div class="image-cropper">
         <div class="crop-mask"></div>
-        <img loading="lazy" />
+        <img />
     </div>`
 
 export class ImageCropper extends HTMLElement {
@@ -28,6 +32,7 @@ export class ImageCropper extends HTMLElement {
 
         // DOM structure
         this.shadowRoot.appendChild(template.content.cloneNode(true));
+        this.emptyState = this.shadowRoot.querySelector(".empty-state");
         this.container = this.shadowRoot.querySelector(".image-cropper");
         this.mask = this.shadowRoot.querySelector(".crop-mask");
         this.image = this.shadowRoot.querySelector("img");
@@ -55,10 +60,16 @@ export class ImageCropper extends HTMLElement {
             // Reset to center only when a brand-new image loads
             this.centerX = 0;
             this.centerY = 0;
+            this.setEmpty(false);
             this.resizeImage();
         });
 
+        this.image.addEventListener("error", () => {
+            this.setEmpty(true);
+        });
+
         this.setupDragListeners();
+        this.setEmpty(true);
     }
 
     // Add event listeners to handle drag & drop mechanics
@@ -107,8 +118,14 @@ export class ImageCropper extends HTMLElement {
     connectedCallback() {
         this.updateMaskSize();
 
-        if (this.image.complete && this.image.naturalWidth > 0) {
+        const hasImage = Boolean(this.image.complete && this.image.naturalWidth > 0);
+        const hasSrcAttr = Boolean((this.getAttribute("image-src") || "").trim());
+
+        if (hasImage) {
+            this.setEmpty(false);
             this.resizeImage();
+        } else if (!hasSrcAttr) {
+            this.setEmpty(true);
         }
     }
     disconnectedCallback() {
@@ -122,7 +139,15 @@ export class ImageCropper extends HTMLElement {
 
         switch (name) {
             case "image-src":
-                this.image.src = this.getAttribute("image-src") || "";
+                const src = (this.getAttribute("image-src") || "").trim();
+                if (!src) {
+                    this.image.removeAttribute("src");
+                    this.renderWidth = 0;
+                    this.renderHeight = 0;
+                    this.setEmpty(true);
+                } else {
+                    this.image.src = src;
+                }
                 break;
             case "zoom":
                 this.resizeImage();
@@ -134,6 +159,17 @@ export class ImageCropper extends HTMLElement {
                 break;
         }
         this.announceOffsets();
+    }
+
+    // Manage UI shift to empty or not
+    setEmpty(isEmpty) {
+        this.emptyState.hidden = !isEmpty;
+        this.container.hidden = isEmpty;
+        this.toggleAttribute("empty", isEmpty);
+
+        if (isEmpty) {
+            this.isDragging = false;
+        }
     }
 
     // Set the size of the crop mask

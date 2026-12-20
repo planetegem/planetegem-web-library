@@ -1,11 +1,30 @@
 :host {
     display: inline-block;
+    position: relative;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 .image-cropper {
     position: relative;
-    display: inline-block;
     touch-action: none;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25em;
+    font-size: 0.9em;
+    opacity: 0.6;
+    user-select: none;
+
+    & svg {
+        height: 1.5em;
+        width: 1.5em;
+    }
 }
 
 .crop-mask {
@@ -29,6 +48,7 @@ img {
     -webkit-user-drag: none;
     user-select: none;
 }
+
 img:active {
     cursor: grabbing;
 }
