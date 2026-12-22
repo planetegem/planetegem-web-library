@@ -139,4 +139,33 @@ export class FlippableCard extends HTMLElement {
         this.frontFace.style.left = `-${left}%`;
         this.frontFace.style.top = `-${top}%`;
     }
+
+    // GETTERS AND SETTERS
+    get frontSrc() {
+        return this.getAttribute("front-src") || "";
+    }
+
+    set frontSrc(value) {
+        if (value === null || value === undefined) {
+            this.removeAttribute("front-src");
+        } else {
+            this.setAttribute("front-src", value);
+        }
+    }
+
+    get offset() {
+        const { left, top, right, bottom } = this.parseOffset(this.getAttribute("offset"));
+        return [left, top, right, bottom];
+    }
+
+    set offset(value) {
+        if (Array.isArray(value)) {
+            this.setAttribute("offset", value.join(" "));
+        } else if (value === null || value === undefined) {
+            this.removeAttribute("offset");
+        } else {
+            // Fallback in case someone passes a string or single number
+            this.setAttribute("offset", String(value));
+        }
+    }
 }

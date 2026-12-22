@@ -10,3 +10,7 @@ Webcomponent (needs to be registered when imported)
 
 ## EXAMPLE
 - Political Memory v3: see the [github repo](link) for an example in code, and the webgame [Political Memory](link) to see it in action (links to be added)
+
+```
+<memory-card front-src="example-assets/test-balthazar.jpg" offset="50 0 0 0" width="200" height="300"></memory-card>
+```
