@@ -1,0 +1,42 @@
+.tooltip-container {
+    max-width: 40vw;
+    cursor: help;
+    text-align: center;
+    background-color: var(--main-color);
+    border: 2px solid var(--dark-main-color);
+    border-radius: 0.25em;
+    padding: 2px;
+
+    &>.tooltip-content {
+        border: 2px solid var(--dark-main-color);
+        background-color: white;
+        border-radius: 0.25em;
+        padding: 1em;
+    }
+}
+
+.tooltip-container[popover] {
+    position: fixed;
+    margin: 0;
+    inset: unset;
+    overflow: visible;
+}
+
+.tooltip-container[popover]:not(:popover-open) {
+    display: none;
+}
+
+button {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.5em;
+    width: 1.5em;
+    cursor: help;
+
+    &>svg {
+        height: 100%;
+        width: 100%;
+    }
+}
