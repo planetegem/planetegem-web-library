@@ -1,3 +1,8 @@
+:host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;    
+}
 .tooltip-container {
     max-width: 40vw;
     cursor: help;
