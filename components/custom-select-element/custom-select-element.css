@@ -1,0 +1,111 @@
+:host {
+    display: inline-block;
+    position: relative;
+    font-family: Arial, Helvetica, sans-serif;
+    width: 100%;
+}
+
+.trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--off-white);
+    gap: 0.5em;
+    padding: 0.75em 1em;
+    border: 2px solid var(--border-grey);
+    border-radius: 0.5em;
+    cursor: pointer;
+    font: inherit;
+    color: black;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.trigger:hover {
+    border-color: var(--dark-main-color);
+}
+
+.trigger:focus-visible {
+    outline: none;
+    border-color: var(--dark-main-color);
+    box-shadow: 0 0 0 4px var(--main-color);
+}
+
+:host([open]) .trigger {
+    border-color: var(--dark-main-color);
+    box-shadow: 0 0 0 4px var(--main-color);
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.trigger-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    flex: 1;
+    min-width: 0;
+}
+
+::slotted([slot="selected"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    min-width: 0;
+}
+
+.chevron {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+:host([open]) .chevron {
+    transform: rotate(180deg);
+}
+
+.dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--off-white);
+    border: 2px solid var(--dark-main-color);
+    border-radius: 0.5em;
+    padding: 0.5em;
+    box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.12);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    width: max-content;
+    min-width: 100%;
+
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    pointer-events: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:host([open]) .dropdown {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+::slotted(:not([slot="selected"])) {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.75em 1em;
+    border-radius: 0.75em;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    user-select: none;
+}
+
+::slotted(:not([slot="selected"]):hover),
+::slotted(:not([slot="selected"])[aria-selected="true"]) {
+    background: var(--main-color);
+}
