@@ -1,0 +1,43 @@
+/* ==========================================================================
+    A custom radio / toggle button. The real radio button is hidden and replaced by
+    an image and an svg.
+
+    Example:
+        <label for="bottom-left" class="custom-radio-button">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px">
+                <path d="M7,13h4v4H7ZM5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H19q0.83,0 1.41,0.59T21,5V19q0,0.82-0.59,1.41T19,21H5Zm0-2H19V5H5V19ZM5,5V19V5Z" />
+            </svg>
+            <span>Bottom left</span>
+            <input type="radio" name="name-alignment" id="bottom-left" checked />
+        </label>
+   ========================================================================== */
+
+
+label.custom-radio-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem;
+    border-radius: 0.375rem;
+    color: var(--border-grey);
+    cursor: pointer;
+
+    >input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        pointer-events: none;
+    }
+
+    >svg {
+        display: block;
+        fill: currentColor;
+    }
+
+    &:has(input[type="radio"]:checked) {
+        color: black;
+    }
+}
