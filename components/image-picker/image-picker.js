@@ -282,8 +282,46 @@ export default class ImagePicker extends HTMLElement {
     get type() {
         return this.selectedType;
     }
+    set type(val) {
+        if (!val) {
+            this.selectedType = null;
+            this.selection = null;
+        } else {
+            const normalized = String(val).toLowerCase();
+            if (normalized !== "file" && normalized !== "url") {
+                console.warn(`Invalid image-picker type "${val}". Expected "file", "url", or null.`);
+                return;
+            }
+            if (this.selectedType !== normalized) {
+                this.selectedType = normalized;
+                this.selection = null;
+            }
+        }
+        this.updateSummary();
+    }
 
     get value() {
         return this.selection;
+    }
+
+    set value(val) {
+        this.clearDebounce();
+        this.revokeObjectUrl();
+
+        if (!val) {
+            this.selectedType = null;
+            this.selection = null;
+        } else if (val instanceof File) {
+            this.selectedType = "file";
+            this.selection = val;
+        } else if (typeof val === "string" && val.trim()) {
+            this.selectedType = "url";
+            this.selection = val.trim();
+        } else {
+            console.warn("image-picker value must be a File, a URL string, or null.");
+            return;
+        }
+
+        this.updateSummary();
     }
 }

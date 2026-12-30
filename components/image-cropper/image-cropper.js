@@ -324,4 +324,54 @@ export default class ImageCropper extends HTMLElement {
         ]
     }
 
+    set offsets(value) {
+        if (!Array.isArray(value) || value.length !== 4) {
+            console.warn("offsets must be an array of 4 numbers: [left, top, right, bottom]");
+            return;
+        }
+
+        const [left, top, right, bottom] = value.map(Number);
+        if ([left, top, right, bottom].some(Number.isNaN)) {
+            console.warn("offsets values must all be valid numbers");
+            return;
+        }
+
+        const maskWidth = this._maskWidth || this.maskWidth;
+        const maskHeight = this._maskHeight || this.maskHeight;
+
+        // 1. Restore center position from the difference between opposite sides
+        this.centerX = ((right - left) / 2) * maskWidth;
+        this.centerY = ((bottom - top) / 2) * maskHeight;
+
+        // 2. Determine zoom using the constrained axis (smaller total span)
+        const { naturalWidth, naturalHeight } = this.image;
+        let nextZoom;
+
+        if (naturalWidth && naturalHeight && maskWidth && maskHeight) {
+            const previewRatio = maskWidth / maskHeight;
+            const imageRatio = naturalWidth / naturalHeight;
+            nextZoom = imageRatio > previewRatio
+                ? 1 + top + bottom
+                : 1 + left + right;
+        } else {
+            // Fallback before image finishes loading
+            nextZoom = Math.min(1 + left + right, 1 + top + bottom);
+        }
+
+        // 3. Apply zoom
+        this.zoom = nextZoom;
+
+        // 4. Announce that zoom was calculated
+        this.dispatchEvent(new CustomEvent("calculated-zoom", {
+            detail: {
+                zoom: this.zoom,
+            },
+            bubbles: true,
+            composed: true
+        }));
+
+        // Replace and announce manually
+        this.placeImage();
+        this.announceOffsets();
+    }
 }
